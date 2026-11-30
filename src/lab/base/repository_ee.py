@@ -865,6 +865,7 @@ class LayersToExport:
             image: Imagem com as bandas ``nir``, ``red`` e ``green``.
             name: Nome exibido no controle de camadas.
         """
+        #sub_image = image.select(["nir", "red", "green"])
         sub_image = image.select(["nir", "red", "green"])
         map_object.addLayer(sub_image, VIS_FALSE_COLOR_NIR, name)
         return sub_image
@@ -1347,6 +1348,37 @@ class Models:
             properties=[class_property],
             scale=scale,
             projection=projection,
+            tileScale=tile_scale,
+            geometries=geometries,
+        )
+    @staticmethod
+    def unsupervised_sample(
+        image: ee.Image,
+        region: ee.Geometry | None = None,
+        num_pixels: int = 5000,
+        bands: Sequence[str] | None = None,
+        scale: int = 30,
+        projection: ee.Projection | None = None,
+        seed: int = 0,
+        tile_scale: float = 2,
+        geometries: bool = False,
+    ) -> ee.FeatureCollection:
+        """Extrai uma amostra aleatória de pixels para treinamento não supervisionado.
+
+        Recebe diretamente a ee.Image com os preditores já calculados (ex: median,
+        amplitude), dispensando a construção de um feature_space externo ou imagem
+        de rótulos.
+        """
+        predictors = image.select(list(bands)) if bands is not None else image
+        target_region = region if region is not None else image.geometry()
+
+        return predictors.sample(
+            region=target_region,
+            scale=scale,
+            projection=projection,
+            numPixels=num_pixels,
+            seed=seed,
+            dropNulls=True,
             tileScale=tile_scale,
             geometries=geometries,
         )

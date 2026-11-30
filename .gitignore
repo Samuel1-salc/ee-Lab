@@ -7,3 +7,9 @@ src/.assets/*
 
 # Downloads locais do notebook de animação.
 src/lab/base/outputs/animation/
+
+src/lab/results/pixel_matrices/landsat_nir.json
+src/lab/results/pixel_matrices/landsat_nir.txt
+
+landsat_nir.json
+landsat_nit.txt
