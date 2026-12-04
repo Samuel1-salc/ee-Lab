@@ -88,8 +88,9 @@ VIS_LABELS: dict[str, Any] = {
 
 
 def AuthenticateEarhEngine(force: bool = False) -> None:
+    """Autentica a conta no Earth Engine via OAuth, forçando novo login se solicitado."""
     if force or not ee.data._credentials:
-        ee.Authenticate()
+        ee.Authenticate(force=force)
 
 def initialize_earth_engine(project: str | None = None, use_eerepr: bool = True) -> None:
     """Inicializa Earth Engine e, em notebooks, o renderizador opcional eerepr."""
@@ -125,6 +126,13 @@ class areaEstudo:
             [-50.10290623424413, -12.66220664750269],
             [-50.10290623424413, -13.20119335249730],
         ],
+        "palmas": [
+            [-48.46995289774661, -10.859497023647087],
+            [-47.84922535868411, -10.859497023647087],
+            [-47.84922535868411, -10.362094203375317],
+            [-48.46995289774661, -10.362094203375317],
+            [-48.46995289774661, -10.859497023647087]
+        ]
     }
 
     @classmethod
