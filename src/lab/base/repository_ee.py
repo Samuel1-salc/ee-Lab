@@ -453,19 +453,20 @@ class TrainingPatches:
 class Landsat8:
 
     @staticmethod
-    def prepare_surface_reflectance(image: ee.Image) -> ee.Image:
-        """Mascara pixels ruins/saturados e aplica escala/offset oficiais da cena."""
+    def prepare_l2_reflectance(image: ee.Image) -> ee.Image:
+        """Mascara pixels inválidos e aplica escala/offset às bandas L2."""
         qa_mask = image.select("QA_PIXEL").bitwiseAnd(int("11111", 2)).eq(0)
         saturation_mask = image.select("QA_RADSAT").eq(0)
 
-        def factor_image(names: list[str]) -> ee.Image:
-            """Converte metadados de escala ou offset em imagem constante."""
-            return ee.Image.constant(image.toDictionary().select(names).values())
-
-        scale = factor_image(["REFLECTANCE_MULT_BAND_.|TEMPERATURE_MULT_BAND_ST_B10"])
-        offset = factor_image(["REFLECTANCE_ADD_BAND_.|TEMPERATURE_ADD_BAND_ST_B10"])
-        scaled = image.select("SR_B.|ST_B10").multiply(scale).add(offset)
-        return image.addBands(scaled, None, True).updateMask(qa_mask).updateMask(saturation_mask)
+        optical_bands = [f"SR_B{band}" for band in range(1, 8)]
+        scaled_optical = (
+            image.select(optical_bands)
+            .multiply(0.0000275)
+            .add(-0.2)
+        )
+        # ST_B10 tem escala/offset próprios; não faz parte deste ajuste óptico.
+        scaled = image.addBands(scaled_optical, None, True)
+        return scaled.updateMask(qa_mask).updateMask(saturation_mask)
 
     @staticmethod
     def prepare_toa_reflectance(image: ee.Image) -> ee.Image:
@@ -563,10 +564,18 @@ class Landsat8:
         raw = CollectionUtils.extract_images(
             LANDSAT_8_L2, geometry, period.inicio_chuva, period.fim_anual
         )
-        return raw.map(cls.prepare_surface_reflectance).map(cls.add_indices)
+        return raw.map(cls.prepare_l2_reflectance).map(cls.add_indices)
+
+    @classmethod
+    def getSimpleCollectionL2(cls,geometry: ee.Geometry, period: Periodo) -> ee.ImageCollection: 
+        """Retorna a coleção L2 mascarada, com os nomes originais das bandas."""
+        raw = CollectionUtils.extract_images(
+            LANDSAT_8_L2, geometry, start_date=period.start_date, end_date=period.end_date
+        )
+        return raw.map(cls.prepare_l2_reflectance)
     
     @classmethod
-    def getSimpleCollection(cls, geometry: ee.Geometry, period: Periodo) -> ee.ImageCollection:
+    def getSimpleCollectionTOA(cls, geometry: ee.Geometry, period: Periodo) -> ee.ImageCollection:
         """Retorna a coleção TOA mascarada, com os nomes originais das bandas."""
         raw = CollectionUtils.extract_images(
             LANDSAT_8_TOA, geometry, start_date=period.start_date, end_date=period.end_date
