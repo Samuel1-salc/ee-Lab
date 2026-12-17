@@ -457,7 +457,7 @@ class Landsat8:
         """Mascara pixels inválidos e aplica escala/offset às bandas L2."""
         qa_mask = image.select("QA_PIXEL").bitwiseAnd(int("11111", 2)).eq(0)
         saturation_mask = image.select("QA_RADSAT").eq(0)
-
+        #O QA_PIXEL (0b11111) remove preenchimento, nuvem dilatada, cirrus, nuvem e sombra de nuvem
         optical_bands = [f"SR_B{band}" for band in range(1, 8)]
         scaled_optical = (
             image.select(optical_bands)
