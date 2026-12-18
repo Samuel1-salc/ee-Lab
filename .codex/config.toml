@@ -1,12 +1,4 @@
 
-
-
-
-
-
-
-
-
 # alethe-managed-hooks-start
 [[hooks.SubagentStart]]
 matcher = ".*"
